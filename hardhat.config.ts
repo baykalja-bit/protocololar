@@ -27,6 +27,7 @@ const BASE_RPC_URL = useEnv('BASE_RPC_URL')
 const ARBITRUM_SEPOLIA_RPC_URL = useEnv('ARBITRUM_SEPOLIA_RPC_URL')
 const ARBITRUM_RPC_URL = useEnv('ARBITRUM_RPC_URL')
 const POLYGON_RPC_URL = useEnv('POLYGON_RPC_URL')
+const POLYGON_AMOY_RPC_URL = useEnv('POLYGON_AMOY_RPC_URL')
 const MNEMONIC = useEnv('MNEMONIC') || 'test test test test test test test test test test test junk'
 const TIMEOUT = useEnv('SLOW') ? 6_000_000 : 600_000
 
@@ -114,6 +115,13 @@ const config: HardhatUserConfig = {
       },
       // gasPrice: 30_000_000_000,
       gasMultiplier: 2, // 100% buffer; seen failures on RToken deployment and asset refreshes otherwise
+    },
+    'polygon-amoy': {
+      chainId: 80002,
+      url: POLYGON_AMOY_RPC_URL,
+      accounts: {
+        mnemonic: MNEMONIC,
+      },
     },
     polygon: {
       chainId: 137,
