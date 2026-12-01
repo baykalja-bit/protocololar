@@ -1296,7 +1296,7 @@ describe('Collateral contracts', () => {
         await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('20000e8')) // $20k
       )
       referenceUnitOracle = <MockV3Aggregator>(
-        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('2000e8')) // 1 WBTC/BTC
+        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('1e8')) // 1 BTC/BTC
       )
 
       NonFiatCollFactory = await ethers.getContractFactory('NonFiatCollateral')
@@ -1934,7 +1934,7 @@ describe('Collateral contracts', () => {
     beforeEach(async () => {
       selfRefToken = await (await ethers.getContractFactory('WETH9')).deploy()
       chainlinkFeed = <MockV3Aggregator>(
-        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('1e8'))
+        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('2000e8')) // $2k per ETH
       )
 
       SelfRefCollateralFactory = await ethers.getContractFactory('SelfReferentialCollateral')
@@ -1995,7 +1995,7 @@ describe('Collateral contracts', () => {
 
     it('Should calculate prices correctly', async function () {
       // Check initial prices
-      await expectPrice(selfReferentialCollateral.address, fp('1'), ORACLE_ERROR, true)
+      await expectPrice(selfReferentialCollateral.address, fp('2000'), ORACLE_ERROR, true)
 
       // Update values in Oracle increase by 10%
       await setOraclePrice(selfReferentialCollateral.address, bn('2200e8'))
