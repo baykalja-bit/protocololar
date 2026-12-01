@@ -1296,7 +1296,7 @@ describe('Collateral contracts', () => {
         await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('20000e8')) // $20k
       )
       referenceUnitOracle = <MockV3Aggregator>(
-        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('1e8')) // 1 WBTC/BTC
+        await (await ethers.getContractFactory('MockV3Aggregator')).deploy(8, bn('2000e8')) // 1 WBTC/BTC
       )
 
       NonFiatCollFactory = await ethers.getContractFactory('NonFiatCollateral')
@@ -1970,7 +1970,7 @@ describe('Collateral contracts', () => {
       expect(await selfReferentialCollateral.bal(owner.address)).to.equal(0)
       expect(await selfReferentialCollateral.refPerTok()).to.equal(fp('1'))
       expect(await selfReferentialCollateral.targetPerRef()).to.equal(fp('1'))
-      await expectPrice(selfReferentialCollateral.address, fp('1'), ORACLE_ERROR, true)
+      await expectPrice(selfReferentialCollateral.address, fp('2000'), ORACLE_ERROR, true)
       await expect(selfReferentialCollateral.claimRewards()).to.not.emit(
         selfReferentialCollateral,
         'RewardsClaimed'
@@ -1998,10 +1998,10 @@ describe('Collateral contracts', () => {
       await expectPrice(selfReferentialCollateral.address, fp('1'), ORACLE_ERROR, true)
 
       // Update values in Oracle increase by 10%
-      await setOraclePrice(selfReferentialCollateral.address, bn('1.1e8'))
+      await setOraclePrice(selfReferentialCollateral.address, bn('2200e8'))
 
       // Check new prices
-      await expectPrice(selfReferentialCollateral.address, fp('1.1'), ORACLE_ERROR, true)
+      await expectPrice(selfReferentialCollateral.address, fp('2200'), ORACLE_ERROR, true)
 
       await selfReferentialCollateral.refresh()
       const initialPrice = await selfReferentialCollateral.price()
