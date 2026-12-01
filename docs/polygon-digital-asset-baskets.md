@@ -32,6 +32,36 @@ The existing `SelfReferentialCollateral` is documented for unpegged assets such 
 
 Set `POLYGON_RPC_URL` to an RPC endpoint you operate or trust before running deployment or fork tests. The public endpoint in `.env.example` is a convenience default, not a production reliability guarantee.
 
+## Oracle-backed asset universe (production acceptance criteria)
+
+The initial target universe requested for Polygon PoS is:
+
+| Asset label | Intended exposure | Oracle/configuration requirement | Status |
+| --- | --- | --- | --- |
+| WXRP | Wrapped XRP representation on Polygon | Verify the exact canonical Polygon token contract and a suitable XRP/USD source or independently validated composite | Pending verification |
+| WBTC | Bitcoin-backed wrapped ERC-20 | Verify canonical Polygon contract and BTC/USD pricing path | Pending verification |
+| WETH | Wrapped Ether | Verify canonical Polygon contract and ETH/USD feed | Pending verification |
+| DAI | DAI stablecoin | Verify canonical Polygon contract and DAI/USD pricing; do not hardcode $1 | Pending verification |
+| USDC | USDC representation on Polygon | Distinguish native USDC from bridged USDC.e; verify contract and USDC/USD pricing | Pending verification |
+| POL | Polygon ecosystem token | Verify canonical POL contract and POL/USD pricing; do not silently substitute legacy MATIC | Pending verification |
+| XAUt0 | User-requested tokenized-gold representation | Confirm exact token identity/contract and an appropriate gold-linked price methodology; do not assume an XAUt0/USD feed exists | Pending verification |
+
+This list is the starting allowlist, not a claim that every named token currently has a direct Chainlink feed on Polygon. Feed availability must be checked against the official network-specific feed directory at implementation time. Where a direct feed is unavailable, an asset must remain disabled until an alternative oracle path is justified, independently checked, and covered by explicit risk limits. A market-price feed, an exchange-rate feed, and a token redemption-rate feed are not interchangeable.
+
+### Rules for admitting additional Polygon assets
+
+“Other reputable Polygon assets” means a governed, curated allowlist, not automatic acceptance of every ERC-20 or every token with a market price. Each candidate must pass all of these checks before it can enter a basket:
+
+- Exact chain ID and canonical token contract verified; bridged/wrapped variants are treated as distinct assets.
+- Oracle source, quote denomination, decimals, heartbeat, maximum staleness, and round validity verified on-chain.
+- Positive price and bounded deviation checks; stale, incomplete, or invalid oracle data must fail closed for issuance and basket changes.
+- Polygon PoS sequencer/chain-health protections and appropriate recovery/grace behavior.
+- Sufficient on-chain liquidity and executable trading routes for the BackingManager, with slippage and concentration limits.
+- Asset-specific collateral status, default thresholds, and governance approval.
+- Tests covering price changes, stale feeds, feed failure, depeg events, issuance, redemption, and rebalancing.
+
+A token is not production-eligible merely because a feed exists. Chainlink's own guidance distinguishes market-pricing risk categories and warns that custom or single-source feeds have different risk profiles. Feed decimals must be read from each proxy rather than assumed. See the [official Polygon feed directory](https://docs.chain.link/data-feeds/price-feeds/addresses?network=polygon), [feed selection guidance](https://docs.chain.link/data-feeds/selecting-data-feeds), and [feed consumption guidance](https://docs.chain.link/docs/consuming-data-feeds).
+
 ## Required work before production
 
 1. Use Reserve's existing `SelfReferentialCollateral` for unpegged ERC-20s with a direct UoA/token Chainlink feed. Do not fork its collateral-status implementation without a specific, audited need.
