@@ -5,6 +5,7 @@ import "../interfaces/IMain.sol";
 import "../interfaces/IBackingManager.sol";
 import "../interfaces/IBasketHandler.sol";
 import "../interfaces/IAsset.sol";
+import "../interfaces/IAssetRegistry.sol";
 import "../libraries/Fixed.sol";
 
 /// @title RTokenNAV
