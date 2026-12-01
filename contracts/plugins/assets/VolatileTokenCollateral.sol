@@ -4,6 +4,7 @@ pragma solidity 0.8.28;
 import "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "../../interfaces/IAsset.sol";
+import "../../libraries/Fixed.sol";
 import "./Asset.sol";
 
 /// @notice Configuration for a directly-priced, volatile ERC20 collateral.
@@ -14,12 +15,12 @@ struct VolatileCollateralConfig {
     IERC20Metadata erc20;
     uint192 maxTradeVolume; // UoA
     uint48 oracleTimeout; // Maximum feed age
-    bytes32 targetName_; // Unit of account name, e.g. USD
+    bytes32 targetName_; // Token reference unit name, e.g. WETH
     uint48 delayUntilDefault; // Grace period for an unavailable/invalid feed
 }
 
 /// @title VolatileTokenCollateral
-/// @notice Collateral plugin for a volatile ERC20 priced directly in the protocol UoA.
+/// @notice Collateral plugin for a volatile ERC20 with a direct UoA/token oracle feed.
 /// @dev Unlike FiatCollateral, this plugin does not assume the token is pegged to a target.
 ///      Price movements alone do not trigger default. A zero price or unavailable/stale
 ///      oracle makes the collateral IFFY, then DISABLED after delayUntilDefault.
@@ -111,7 +112,7 @@ contract VolatileTokenCollateral is ICollateral, Asset {
         return FIX_ONE;
     }
 
-    /// @dev The reference unit is the protocol UoA.
+    /// @dev The reference unit is the token itself, as in SelfReferentialCollateral.
     function targetPerRef() public pure override returns (uint192) {
         return FIX_ONE;
     }
