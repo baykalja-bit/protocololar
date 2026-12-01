@@ -6,16 +6,18 @@ const GOERLI_RPC_URL = useEnv('GOERLI_RPC_URL')
 const BASE_GOERLI_RPC_URL = useEnv('BASE_GOERLI_RPC_URL')
 const BASE_RPC_URL = useEnv('BASE_RPC_URL')
 const ARBITRUM_RPC_URL = useEnv('ARBITRUM_RPC_URL')
+const POLYGON_RPC_URL = useEnv('POLYGON_RPC_URL')
 const ARBITRUM_SEPOLIA_RPC_URL = useEnv('ARBITRUM_SEPOLIA_RPC_URL')
 const MAINNET_SUBGRAPH_URL = useEnv('MAINNET_SUBGRAPH_URL')
 const BASE_SUBGRAPH_URL = useEnv('BASE_SUBGRAPH_URL')
 const ARBITRUM_SUBGRAPH_URL = useEnv('ARBITRUM_SUBGRAPH_URL')
 
-export type Network = 'mainnet' | 'base' | 'arbitrum'
+export type Network = 'mainnet' | 'base' | 'arbitrum' | 'polygon'
 export const forkRpcs = {
   mainnet: MAINNET_RPC_URL,
   base: BASE_RPC_URL,
   arbitrum: ARBITRUM_RPC_URL,
+  polygon: POLYGON_RPC_URL,
 }
 export const subgraphURLs = {
   mainnet: MAINNET_SUBGRAPH_URL,
