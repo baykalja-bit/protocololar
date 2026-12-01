@@ -50,6 +50,15 @@ describe('VolatileTokenCollateral #fast', () => {
     await collateral.refresh()
     expect(await collateral.status()).to.equal(CollateralStatus.IFFY)
 
+    // A recovered, fresh oracle restores SOUND before the default delay expires.
+    await setOraclePrice(collateral.address, bn('1900e8'))
+    await collateral.refresh()
+    expect(await collateral.status()).to.equal(CollateralStatus.SOUND)
+
+    await setInvalidOracleTimestamp(collateral.address)
+    await collateral.refresh()
+    expect(await collateral.status()).to.equal(CollateralStatus.IFFY)
+
     await advanceTime(86401)
     await collateral.refresh()
     expect(await collateral.status()).to.equal(CollateralStatus.DISABLED)
