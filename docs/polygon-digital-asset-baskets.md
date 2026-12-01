@@ -34,7 +34,7 @@ Set `POLYGON_RPC_URL` to an RPC endpoint you operate or trust before running dep
 
 ## Required work before production
 
-1. Review and test the new `VolatileTokenCollateral` plugin for the intended unpegged ERC-20 risk model; do not disable oracle failure/default checks.
+1. Use Reserve's existing `SelfReferentialCollateral` for unpegged ERC-20s with a direct UoA/token Chainlink feed. Do not fork its collateral-status implementation without a specific, audited need.
 2. Add Polygon oracle-feed configuration with feed decimals, heartbeat/timeout, stale-price behavior, and asset-specific error bounds.
 3. Configure and test Polygon-compatible trading plugins and liquidity routes used by BackingManager rebalancing.
 4. Add deployment scripts and integration tests on Polygon Amoy (chain ID 80002) before any mainnet deployment.
@@ -56,14 +56,13 @@ Implemented in this branch:
 - Polygon Amoy Hardhat network (chain ID 80002)
 - Polygon RPC environment variables for mainnet and Amoy
 - Polygon included in the repository's fork-network configuration
-- Initial `VolatileTokenCollateral` plugin: direct UoA/token Chainlink pricing, self-referential token unit, and IFFY-to-DISABLED oracle-failure handling
-- Initial unit tests for normal market drawdown and stale-oracle default handling (not yet executed)
+- Existing `SelfReferentialCollateral` test extended to exercise realistic volatile-token price levels ($2,000 to $2,200) without peg-default assumptions (not yet executed)
 
 Not yet implemented or verified:
 - Polygon-specific oracle deployments/configuration
 - Polygon trading-plugin deployments and liquidity configuration
-- Review of the generic digital-token collateral risk policy and token-specific parameterization
-- Successful compilation and execution of the new tests
+- Token-specific oracle, liquidity, concentration, and risk parameterization
+- Successful compilation and execution of the expanded collateral tests
 - Polygon deployment scripts, feed addresses, trading-plugin deployments and liquidity configuration
 - Deployed contracts
 
