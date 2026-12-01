@@ -6,6 +6,7 @@ import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "../../interfaces/IAsset.sol";
 import "../../libraries/Fixed.sol";
 import "./Asset.sol";
+import "./OracleLib.sol";
 
 /// @notice Configuration for a directly-priced, volatile ERC20 collateral.
 struct VolatileCollateralConfig {
@@ -26,6 +27,9 @@ struct VolatileCollateralConfig {
 ///      oracle makes the collateral IFFY, then DISABLED after delayUntilDefault.
 ///      The inherited Asset price-decay logic remains responsible for conservative pricing.
 contract VolatileTokenCollateral is ICollateral, Asset {
+    using FixLib for uint192;
+    using OracleLib for AggregatorV3Interface;
+
     uint48 private constant NEVER = type(uint48).max;
     uint48 private _whenDefault = NEVER;
 
@@ -49,6 +53,20 @@ contract VolatileTokenCollateral is ICollateral, Asset {
         require(config.delayUntilDefault <= 1209600, "delayUntilDefault too long");
         targetName = config.targetName_;
         delayUntilDefault = config.delayUntilDefault;
+    }
+
+    /// @notice Return direct UoA/token pricing and the token's self-referential target rate.
+    function tryPrice()
+        external
+        view
+        override
+        returns (uint192 low, uint192 high, uint192 pegPrice)
+    {
+        uint192 p = chainlinkFeed.price(oracleTimeout);
+        uint192 err = p.mul(oracleError, CEIL);
+        low = p - err;
+        high = p + err;
+        pegPrice = FIX_ONE;
     }
 
     /// @notice Refresh oracle price and collateral status.
