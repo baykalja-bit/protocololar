@@ -57,11 +57,14 @@ Implemented in this branch:
 - Polygon RPC environment variables for mainnet and Amoy
 - Polygon included in the repository's fork-network configuration
 - Existing `SelfReferentialCollateral` test extended to exercise realistic volatile-token price levels ($2,000 to $2,200) without peg-default assumptions (not yet executed)
+- Read-only `RTokenNAV` lens for low/high basket backing value per RToken, including open-trade sell amounts
+- NAV unit tests for initial basket valuation and oracle repricing (not yet executed)
 
 Not yet implemented or verified:
 - Polygon-specific oracle deployments/configuration
 - Polygon trading-plugin deployments and liquidity configuration
 - Token-specific oracle, liquidity, concentration, and risk parameterization
+- NAV lens compilation and test execution
 - Successful compilation and execution of the expanded collateral tests
 - Polygon deployment scripts, feed addresses, trading-plugin deployments and liquidity configuration
 - Deployed contracts
