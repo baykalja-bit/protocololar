@@ -1,0 +1,32 @@
+name: Polygon branch compile
+
+on:
+  push:
+    branches:
+      - feature/polygon-digital-asset-baskets
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+          cache: yarn
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Compile Solidity contracts
+        run: yarn compile
+      - name: Run targeted NAV and collateral tests
+        run: yarn hardhat test test/RTokenNAV.test.ts test/plugins/Collateral.test.ts
