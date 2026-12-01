@@ -25,13 +25,16 @@ The existing `SelfReferentialCollateral` is documented for unpegged assets such 
 - Network: Polygon PoS
 - Chain ID: 137
 - RPC environment variable: `POLYGON_RPC_URL`
-- Default example endpoint: `https://polygon-bor-rpc.publicnode.com`
+- Mainnet RPC env: `POLYGON_RPC_URL`
+- Testnet: Polygon Amoy, chain ID 80002, env `POLYGON_AMOY_RPC_URL`
+- Amoy example endpoint: `https://rpc-amoy.polygon.technology`
+- Mainnet example endpoint: `https://polygon-bor-rpc.publicnode.com`
 
 Set `POLYGON_RPC_URL` to an RPC endpoint you operate or trust before running deployment or fork tests. The public endpoint in `.env.example` is a convenience default, not a production reliability guarantee.
 
 ## Required work before production
 
-1. Add and test a collateral plugin for the intended unpegged ERC-20 risk model; do not disable default checks without an explicit risk policy.
+1. Review and test the new `VolatileTokenCollateral` plugin for the intended unpegged ERC-20 risk model; do not disable oracle failure/default checks.
 2. Add Polygon oracle-feed configuration with feed decimals, heartbeat/timeout, stale-price behavior, and asset-specific error bounds.
 3. Configure and test Polygon-compatible trading plugins and liquidity routes used by BackingManager rebalancing.
 4. Add deployment scripts and integration tests on Polygon Amoy (chain ID 80002) before any mainnet deployment.
@@ -50,13 +53,18 @@ The implementation must define the unit of account, price freshness rules, treat
 
 Implemented in this branch:
 - Polygon PoS Hardhat network (chain ID 137)
-- Polygon RPC environment variable
+- Polygon Amoy Hardhat network (chain ID 80002)
+- Polygon RPC environment variables for mainnet and Amoy
 - Polygon included in the repository's fork-network configuration
+- Initial `VolatileTokenCollateral` plugin: direct UoA/token Chainlink pricing, self-referential token unit, and IFFY-to-DISABLED oracle-failure handling
+- Initial unit tests for normal market drawdown and stale-oracle default handling (not yet executed)
 
 Not yet implemented or verified:
 - Polygon-specific oracle deployments/configuration
 - Polygon trading-plugin deployments and liquidity configuration
-- A dedicated generic digital-token collateral risk policy
-- Polygon deployment scripts, tests, and deployed contracts
+- Review of the generic digital-token collateral risk policy and token-specific parameterization
+- Successful compilation and execution of the new tests
+- Polygon deployment scripts, feed addresses, trading-plugin deployments and liquidity configuration
+- Deployed contracts
 
 No production deployment has been performed.
